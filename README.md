@@ -28,8 +28,9 @@ Letakkan `student-mat.csv` satu folder dengan `knn_scratch.py`. Seed acak tetap 
 ## Isi repo
 - `knn_scratch.py`: program (standardisasi z-score, KNN, CV 5-fold x 5 ulangan, evaluasi hold-out 80/20, baseline, kasus uji verifikasi)
 - `student-mat.csv`: data
+- `kamus_data.xlsx`: kamus data (arti, tipe, dan kode tiap kolom, dari dokumentasi UCI)
 - `hasil_program.txt`: keluaran program
-- `perhitungan_manual_knn.xlsx`: perhitungan manual di Excel (siswa 1-11, k=3) untuk verifikasi program
+- `Perhitungan Manual.xlsx`: perhitungan manual di Excel (siswa 1-11, k=3) untuk verifikasi program
 
 ## Ringkasan hasil
 Baseline (selalu tebak "Lulus"): akurasi 0,671, F1-macro 0,402.
