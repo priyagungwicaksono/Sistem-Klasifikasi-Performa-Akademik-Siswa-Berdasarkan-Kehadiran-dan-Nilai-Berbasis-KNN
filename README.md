@@ -1,10 +1,10 @@
 # Klasifikasi Performa Akademik Siswa Berdasarkan Kehadiran dan Nilai Berbasis KNN
 
-Tugas Besar Kecerdasan Buatan 2026/2027, Telkom University, Kelompok 5 (TK-48-05).
+Tugas Besar Kecerdasan Buatan, Telkom University, Kelompok 11 (TK-48-05).
 Topik: Pembelajaran Mesin untuk Pengenalan Pola. Algoritma: K-Nearest Neighbors (KNN) tanpa library.
 
 Anggota:
-- Priyagung Wicaksono (101032400058)
+- Priyagung Wicaksono (101032400059)
 - Dava Aswadi Adzikri (101032400084)
 - Deco Zahraan Saputra (101032400150)
 
