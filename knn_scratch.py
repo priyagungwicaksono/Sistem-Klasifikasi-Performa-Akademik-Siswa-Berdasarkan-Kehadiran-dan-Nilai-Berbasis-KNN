@@ -1,8 +1,3 @@
-"""
-Tubes AI - Klasifikasi kelulusan siswa dengan KNN (tanpa library eksternal)
-Hanya memakai modul bawaan Python: csv, math, random.
-Dataset: UCI Student Performance (student-mat.csv, 395 siswa)
-"""
 import csv
 import math
 import random
@@ -17,6 +12,7 @@ AMBANG_LULUS = 10            # G3 >= 10 -> Lulus (skala nilai 0-20)
 # =====================================================================
 # 1. LOAD DATA DAN LABEL
 # =====================================================================
+
 with open(DATA_PATH, encoding="utf-8-sig") as f:
     rows = list(csv.DictReader(f, delimiter=SEP))
 print("Jumlah data:", len(rows))
@@ -27,15 +23,14 @@ def buat_label(r):
 y_all = [buat_label(r) for r in rows]
 print("Distribusi label:", {k: y_all.count(k) for k in KELAS})
 
-# Fitur numerik (sudah angka) dan fitur biner (diubah ke 0/1)
+
 NUMERIK = ["age", "Medu", "Fedu", "traveltime", "studytime", "failures", "famrel",
            "freetime", "goout", "Dalc", "Walc", "health", "absences"]
 BINER = ["school", "sex", "address", "famsize", "Pstatus", "schoolsup", "famsup",
          "paid", "activities", "nursery", "higher", "internet", "romantic"]
 KODE_BINER = {"yes": 1, "no": 0, "F": 0, "M": 1, "U": 1, "R": 0, "LE3": 0, "GT3": 1,
               "T": 1, "A": 0, "GP": 0, "MS": 1}
-# Fitur nominal (Mjob, Fjob, reason, guardian) tidak dipakai: perlu one-hot encoding.
-# G3 tidak dipakai sebagai fitur: G3 adalah sumber label.
+
 
 SKENARIO = {
     "A. Nilai + absensi (G1, G2, absences)": ["G1", "G2", "absences"],
@@ -54,6 +49,7 @@ def ambil_fitur(rows, kolom):
 # 2. PREPROCESSING: STANDARDISASI  z = (x - rata2) / simpangan baku
 #    Rata-rata & simpangan baku HANYA dihitung dari data latih.
 # =====================================================================
+
 def hitung_statistik(X):
     n, d = len(X), len(X[0])
     mean = [sum(X[i][j] for i in range(n)) / n for j in range(d)]
@@ -69,6 +65,7 @@ def standardisasi(X, mean, std):
 # =====================================================================
 # 3. KNN
 # =====================================================================
+
 def jarak_euclidean(a, b):
     return math.sqrt(sum((a[j] - b[j]) ** 2 for j in range(len(a))))
 
@@ -90,6 +87,7 @@ def voting(tetangga_terurut, k):
 # =====================================================================
 # 4. PEMBAGIAN DATA & METRIK
 # =====================================================================
+
 def split_stratified(y, n_lipatan, rng):
     lipatan = [[] for _ in range(n_lipatan)]
     for kelas in KELAS:
@@ -159,6 +157,7 @@ def rata_std(v):
 # =====================================================================
 # 5. BASELINE: selalu menebak kelas mayoritas
 # =====================================================================
+
 mayoritas = max(KELAS, key=lambda k: y_all.count(k))
 p_mayor = y_all.count(mayoritas) / len(y_all)
 f1_mayor = 2 * p_mayor * 1 / (p_mayor + 1)
@@ -167,6 +166,7 @@ print(f"\nBaseline (selalu tebak '{mayoritas}'): akurasi {p_mayor:.3f} | F1-macr
 # =====================================================================
 # 6. EKSPERIMEN: bandingkan k dan skenario fitur (5-fold CV, diulang 5x)
 # =====================================================================
+
 print("\n=== EKSPERIMEN NILAI k (5-fold CV diulang 5x) ===")
 semua_idx = list(range(len(rows)))
 N_ULANG = 5
@@ -197,6 +197,7 @@ print("(simpangan baku = variasi antar-ulangan; satu ulangan = satu kali 5-fold 
 # 7. EVALUASI AKHIR (hold-out 80/20) untuk setiap skenario
 #    k dipilih dari CV pada data latih saja; data uji dipakai sekali.
 # =====================================================================
+
 print("\n=== EVALUASI AKHIR (split 80/20, k dipilih dari CV pada data latih) ===")
 bagian = split_stratified(y_all, 5, random.Random(SEED))
 idx_uji = bagian[0]
@@ -223,6 +224,7 @@ for nama, X in fitur_cache.items():
 # 8. KASUS UJI VERIFIKASI (dibandingkan dengan hitungan manual di spreadsheet)
 #    Data latih: baris 1-10 | Data uji: baris 11 | Fitur: G1, G2, absences | k = 3
 # =====================================================================
+
 print("\n=== KASUS UJI VERIFIKASI (k=3, baris 1-10 sebagai data latih, baris 11 sebagai data uji) ===")
 kolom_demo = ["G1", "G2", "absences"]
 X_demo = ambil_fitur(rows[:11], kolom_demo)
