@@ -1,0 +1,104 @@
+Jumlah data: 395
+Distribusi label: {'Tidak Lulus': 130, 'Lulus': 265}
+
+Baseline (selalu tebak 'Lulus'): akurasi 0.671 | F1-macro 0.402
+
+=== EKSPERIMEN NILAI k (5-fold CV diulang 5x) ===
+
+A. Nilai + absensi (G1, G2, absences)
+  k |      akurasi      |     F1-macro
+   1 |  0.881 +/- 0.010  |  0.866 +/- 0.012
+   3 |  0.888 +/- 0.005  |  0.873 +/- 0.006
+   5 |  0.892 +/- 0.005  |  0.878 +/- 0.006
+   7 |  0.894 +/- 0.010  |  0.880 +/- 0.011
+   9 |  0.898 +/- 0.005  |  0.884 +/- 0.006
+  11 |  0.897 +/- 0.009  |  0.884 +/- 0.010
+  13 |  0.899 +/- 0.005  |  0.886 +/- 0.006
+  15 |  0.901 +/- 0.006  |  0.887 +/- 0.007
+  17 |  0.898 +/- 0.003  |  0.884 +/- 0.004
+  19 |  0.898 +/- 0.005  |  0.884 +/- 0.005
+  21 |  0.901 +/- 0.005  |  0.887 +/- 0.005
+  -> k terbaik: 15 (akurasi 0.901, F1-macro 0.887)
+
+B. Tanpa G1 dan G2 (26 fitur)
+  k |      akurasi      |     F1-macro
+   1 |  0.607 +/- 0.012  |  0.555 +/- 0.013
+   3 |  0.617 +/- 0.015  |  0.537 +/- 0.018
+   5 |  0.654 +/- 0.007  |  0.556 +/- 0.007
+   7 |  0.671 +/- 0.011  |  0.560 +/- 0.015
+   9 |  0.691 +/- 0.011  |  0.572 +/- 0.015
+  11 |  0.691 +/- 0.008  |  0.567 +/- 0.013
+  13 |  0.696 +/- 0.004  |  0.562 +/- 0.003
+  15 |  0.698 +/- 0.013  |  0.553 +/- 0.018
+  17 |  0.693 +/- 0.011  |  0.530 +/- 0.019
+  19 |  0.690 +/- 0.008  |  0.516 +/- 0.014
+  21 |  0.689 +/- 0.009  |  0.511 +/- 0.012
+  -> k terbaik: 9 (akurasi 0.691, F1-macro 0.572)
+
+C. Semua fitur dengan G1 dan G2 (28 fitur)
+  k |      akurasi      |     F1-macro
+   1 |  0.734 +/- 0.011  |  0.697 +/- 0.013
+   3 |  0.745 +/- 0.016  |  0.699 +/- 0.020
+   5 |  0.785 +/- 0.010  |  0.740 +/- 0.012
+   7 |  0.794 +/- 0.018  |  0.745 +/- 0.025
+   9 |  0.793 +/- 0.011  |  0.740 +/- 0.015
+  11 |  0.799 +/- 0.013  |  0.745 +/- 0.016
+  13 |  0.799 +/- 0.009  |  0.742 +/- 0.013
+  15 |  0.794 +/- 0.014  |  0.732 +/- 0.021
+  17 |  0.790 +/- 0.011  |  0.724 +/- 0.014
+  19 |  0.790 +/- 0.009  |  0.720 +/- 0.012
+  21 |  0.786 +/- 0.007  |  0.712 +/- 0.010
+  -> k terbaik: 11 (akurasi 0.799, F1-macro 0.745)
+(simpangan baku = variasi antar-ulangan; satu ulangan = satu kali 5-fold CV dengan acakan berbeda)
+
+=== EVALUASI AKHIR (split 80/20, k dipilih dari CV pada data latih) ===
+Data latih: 316 | Data uji: 79 | baseline data uji: 0.671
+
+A. Nilai + absensi (G1, G2, absences) | k terpilih = 9
+               Tidak Lulus        Lulus
+Tidak Lulus             20            6
+Lulus                    3           50
+Akurasi: 0.886 | F1-macro: 0.867
+  Tidak Lulus  precision=0.870 recall=0.769 f1=0.816
+  Lulus        precision=0.893 recall=0.943 f1=0.917
+
+B. Tanpa G1 dan G2 (26 fitur) | k terpilih = 7
+               Tidak Lulus        Lulus
+Tidak Lulus              4           22
+Lulus                    6           47
+Akurasi: 0.646 | F1-macro: 0.496
+  Tidak Lulus  precision=0.400 recall=0.154 f1=0.222
+  Lulus        precision=0.681 recall=0.887 f1=0.770
+
+C. Semua fitur dengan G1 dan G2 (28 fitur) | k terpilih = 9
+               Tidak Lulus        Lulus
+Tidak Lulus             12           14
+Lulus                    3           50
+Akurasi: 0.785 | F1-macro: 0.720
+  Tidak Lulus  precision=0.800 recall=0.462 f1=0.585
+  Lulus        precision=0.781 recall=0.943 f1=0.855
+
+=== KASUS UJI VERIFIKASI (k=3, baris 1-10 sebagai data latih, baris 11 sebagai data uji) ===
+Rata-rata  : [10.1, 10.8, 4.2]
+Simpangan  : [4.437, 4.445, 3.628] (STDEV.P, dibagi n)
+Data uji (asli): [10.0, 8.0, 0.0] | label asli: Tidak Lulus
+z-score data uji: [-0.023, -0.63, -1.158]
+
+Baris | fitur asli (G1, G2, absences) | label       | jarak
+    1 | [5.0, 6.0, 6.0] | Tidak Lulus | 2.051
+    2 | [5.0, 5.0, 4.0] | Tidak Lulus | 1.715
+    3 | [7.0, 8.0, 10.0] | Lulus       | 2.838
+    4 | [15.0, 14.0, 2.0] | Lulus       | 1.843
+    5 | [6.0, 10.0, 4.0] | Lulus       | 1.494
+    6 | [15.0, 15.0, 10.0] | Lulus       | 3.369
+    7 | [12.0, 12.0, 0.0] | Lulus       | 1.006
+    8 | [6.0, 5.0, 6.0] | Tidak Lulus | 2.001
+    9 | [16.0, 18.0, 0.0] | Lulus       | 2.625
+   10 | [14.0, 15.0, 0.0] | Lulus       | 1.814
+
+3 tetangga terdekat:
+  Baris 7: jarak 1.006, Lulus
+  Baris 5: jarak 1.494, Lulus
+  Baris 2: jarak 1.715, Tidak Lulus
+Suara: {'Lulus': 2, 'Tidak Lulus': 1}
+Prediksi data uji (k=3): Lulus | label asli: Tidak Lulus
