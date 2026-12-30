@@ -9,10 +9,6 @@ K_VALUES = [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21]
 KELAS = ["Tidak Lulus", "Lulus"]
 AMBANG_LULUS = 10            # G3 >= 10 -> Lulus (skala nilai 0-20)
 
-# =====================================================================
-# 1. LOAD DATA DAN LABEL
-# =====================================================================
-
 with open(DATA_PATH, encoding="utf-8-sig") as f:
     rows = list(csv.DictReader(f, delimiter=SEP))
 print("Jumlah data:", len(rows))
@@ -45,11 +41,6 @@ def nilai_fitur(r, nama):
 def ambil_fitur(rows, kolom):
     return [[nilai_fitur(r, c) for c in kolom] for r in rows]
 
-# =====================================================================
-# 2. PREPROCESSING: STANDARDISASI  z = (x - rata2) / simpangan baku
-#    Rata-rata & simpangan baku HANYA dihitung dari data latih.
-# =====================================================================
-
 def hitung_statistik(X):
     n, d = len(X), len(X[0])
     mean = [sum(X[i][j] for i in range(n)) / n for j in range(d)]
@@ -61,10 +52,6 @@ def hitung_statistik(X):
 
 def standardisasi(X, mean, std):
     return [[(x[j] - mean[j]) / std[j] for j in range(len(x))] for x in X]
-
-# =====================================================================
-# 3. KNN
-# =====================================================================
 
 def jarak_euclidean(a, b):
     return math.sqrt(sum((a[j] - b[j]) ** 2 for j in range(len(a))))
@@ -83,10 +70,6 @@ def voting(tetangga_terurut, k):
     for jarak, label in tetangga_terurut[:k]:
         if suara[label] == maks:
             return label
-
-# =====================================================================
-# 4. PEMBAGIAN DATA & METRIK
-# =====================================================================
 
 def split_stratified(y, n_lipatan, rng):
     lipatan = [[] for _ in range(n_lipatan)]
@@ -127,7 +110,7 @@ def evaluasi_lipatan(X, y, idx_latih, idx_uji):
     hasil = {k: [] for k in K_VALUES}
     for i in idx_uji:
         x = standardisasi([X[i]], mean, std)[0]
-        tetangga = urut_tetangga(x, X_latih, y_latih)    # dihitung sekali untuk semua k
+        tetangga = urut_tetangga(x, X_latih, y_latih)
         for k in K_VALUES:
             hasil[k].append(voting(tetangga, k))
     return hasil
@@ -152,20 +135,12 @@ def cv_untuk_semua_k(X, y, idx_pool, n_lipatan, rng):
 
 def rata_std(v):
     m = sum(v) / len(v)
-    return m, math.sqrt(sum((x - m) ** 2 for x in v) / len(v))   # simpangan baku populasi
-
-# =====================================================================
-# 5. BASELINE: selalu menebak kelas mayoritas
-# =====================================================================
+    return m, math.sqrt(sum((x - m) ** 2 for x in v) / len(v))
 
 mayoritas = max(KELAS, key=lambda k: y_all.count(k))
 p_mayor = y_all.count(mayoritas) / len(y_all)
 f1_mayor = 2 * p_mayor * 1 / (p_mayor + 1)
 print(f"\nBaseline (selalu tebak '{mayoritas}'): akurasi {p_mayor:.3f} | F1-macro {f1_mayor / 2:.3f}")
-
-# =====================================================================
-# 6. EKSPERIMEN: bandingkan k dan skenario fitur (5-fold CV, diulang 5x)
-# =====================================================================
 
 print("\n=== EKSPERIMEN NILAI k (5-fold CV diulang 5x) ===")
 semua_idx = list(range(len(rows)))
@@ -193,11 +168,6 @@ for nama, kolom in SKENARIO.items():
           f"F1-macro {rata_std(f1_k[k_terbaik])[0]:.3f})")
 print("(simpangan baku = variasi antar-ulangan; satu ulangan = satu kali 5-fold CV dengan acakan berbeda)")
 
-# =====================================================================
-# 7. EVALUASI AKHIR (hold-out 80/20) untuk setiap skenario
-#    k dipilih dari CV pada data latih saja; data uji dipakai sekali.
-# =====================================================================
-
 print("\n=== EVALUASI AKHIR (split 80/20, k dipilih dari CV pada data latih) ===")
 bagian = split_stratified(y_all, 5, random.Random(SEED))
 idx_uji = bagian[0]
@@ -220,17 +190,12 @@ for nama, X in fitur_cache.items():
         p, r, f = per_kelas[k]
         print(f"  {k:12s} precision={p:.3f} recall={r:.3f} f1={f:.3f}")
 
-# =====================================================================
-# 8. KASUS UJI VERIFIKASI (dibandingkan dengan hitungan manual di spreadsheet)
-#    Data latih: baris 1-10 | Data uji: baris 11 | Fitur: G1, G2, absences | k = 3
-# =====================================================================
-
 print("\n=== KASUS UJI VERIFIKASI (k=3, baris 1-10 sebagai data latih, baris 11 sebagai data uji) ===")
 kolom_demo = ["G1", "G2", "absences"]
 X_demo = ambil_fitur(rows[:11], kolom_demo)
 X_latih_demo, x_uji_demo = X_demo[:10], X_demo[10]
 y_latih_demo = y_all[:10]
-mean, std = hitung_statistik(X_latih_demo)       # hanya dari data latih
+mean, std = hitung_statistik(X_latih_demo)
 print("Rata-rata  :", [round(m, 3) for m in mean])
 print("Simpangan  :", [round(s, 3) for s in std], "(STDEV.P, dibagi n)")
 z_latih = standardisasi(X_latih_demo, mean, std)
@@ -243,7 +208,7 @@ for n in range(10):
     jarak = jarak_euclidean(z_uji, z_latih[n])
     tabel.append((jarak, y_latih_demo[n], f"Baris {n + 1}"))
     print(f"{n + 1:5d} | {X_latih_demo[n]} | {y_latih_demo[n]:11s} | {jarak:.3f}")
-tabel.sort(key=lambda t: t[0])                   # urut stabil: jarak sama -> urutan baris
+tabel.sort(key=lambda t: t[0])
 print("\n3 tetangga terdekat:")
 for jarak, label, nama in tabel[:3]:
     print(f"  {nama}: jarak {jarak:.3f}, {label}")
